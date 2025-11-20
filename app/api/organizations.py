@@ -15,11 +15,14 @@ async def get_organizations(building_id: int, db: DBDep):
 
 @router.get("/activity/{activity_name}", summary="Поиск организаций по виду деятельности")
 async def get_organizations_by_activity(
-    activity_name: str,
     db: DBDep,
+    activity_name: str,
     max_level: int = Query(3, ge=1, le=10, description="Максимальный уровень вложенности для поиска (по умолчанию 3)"),
 ):
-    """Ищет организации по виду деятельности с учетом иерархии. """
+    """
+    Ищет организации по виду деятельности с учетом иерархии.
+    Пример: IT услуги
+    """
     service = OrganizationService(db)
     try:
         return await service.get_organizations_by_activity(activity_name, max_level)
@@ -30,7 +33,7 @@ async def get_organizations_by_activity(
 @router.get("/search", summary="Поиск организаций по названию")
 async def search_organizations_by_name(
     db: DBDep,
-    name: str = Query(..., example="Кафе", description="Название организации для поиска"),
+    name: str = Query(..., example="ООО Альфа", description="Название организации для поиска"),
 ):
     """Ищет организации по части названия без учета регистра. Возвращает полную информацию: здание, телефоны и виды деятельности"""
     service = OrganizationService(db)
@@ -40,10 +43,10 @@ async def search_organizations_by_name(
 @router.get("/in-rectangle", summary="Организации в прямоугольнике координат")
 async def get_buildings_in_rectangle(
     db: DBDep,
-    min_lat: float = Query(..., example=59.90, description="Минимальная широта (latitude)"),
-    max_lat: float = Query(..., example=59.95, description="Максимальная широта (latitude)"),
-    min_lon: float = Query(..., example=30.30, description="Минимальная долгота (longitude)"),
-    max_lon: float = Query(..., example=30.35, description="Максимальная долгота (longitude)"),
+    min_lat: float = Query(..., example= -90, description="Минимальная широта (latitude)"),
+    max_lat: float = Query(..., example= 90, description="Максимальная широта (latitude)"),
+    min_lon: float = Query(..., example= -90, description="Минимальная долгота (longitude)"),
+    max_lon: float = Query(..., example= 90, description="Максимальная долгота (longitude)"),
 ):
     """Находит все организации, здания которых находятся в указанном прямоугольнике координат"""
     service = OrganizationService(db)
